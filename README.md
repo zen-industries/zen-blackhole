@@ -4,10 +4,10 @@
 
 代码仓库：[zen-industries/zen-blackhole](https://github.com/zen-industries/zen-blackhole)。GitHub Actions 在 amd64、arm64 原生运行器上完成测试与容器验收后，将双架构镜像发布至 `ghcr.io/zen-industries/zen-blackhole`。
 
-GHCR 镜像包当前需要登录后拉取。使用对该包有读取权限、具备 `read:packages` scope 的 GitHub token，通过标准输入登录；若管理员之后将包设为公开，则可以匿名拉取：
+GHCR 镜像包已公开，可直接匿名拉取，无需登录：
 
 ```sh
-printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+docker pull ghcr.io/zen-industries/zen-blackhole:latest
 ```
 
 ```sh

@@ -64,7 +64,7 @@ Compose 实际启动验证了 UID/GID 65532、只读根文件系统及可写 nam
 
 发布任务成功推送 `ghcr.io/zen-industries/zen-blackhole:latest` 及 `sha-a1c31517b9ff2c6f627dd39673ae3a96d3c596b1`，首次镜像 digest 为 `sha256:ee060cdff44901c9c01bbd5e8166028ecbca4140e19fa2798a3cf0f36840ff24`。后续工作流另外包含发布后的双架构远端拉取与运行检查，当前状态以 Actions 页面为准。
 
-GHCR 首次发布后拒绝匿名拉取，本机 GitHub 令牌也没有 `read:packages` scope；未修改镜像包可见性或访问权限。仓库工作流使用自动提供的 `GITHUB_TOKEN` 完成发布和远端拉取验证。
+GHCR 首次发布后拒绝匿名拉取；用户随后将镜像包设为公开，已通过匿名请求验证 `latest` 的远端 manifest 包含 linux/amd64、linux/arm64，并使用不含登录凭据的空 Docker 配置实际拉取成功。公开后的 digest 为 `sha256:ceba13c92361da1d37fe85489cfa16feceb890273d8262a8e444f16b3157c312`。仓库工作流仍使用自动提供的 `GITHUB_TOKEN` 完成发布和远端拉取验证。
 
 ## 验证边界
 
