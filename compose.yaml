@@ -1,0 +1,20 @@
+services:
+  blackhole:
+    build: .
+    image: zen-blackhole:local
+    cpus: 1.0
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ZEN_CPU: "30"
+      ZEN_MEMORY: 32MiB
+      ZEN_DISK_DIR: /work
+      ZEN_DISK_SIZE: 16MiB
+      ZEN_LOG_FORMAT: json
+    volumes:
+      - work:/work
+    stop_grace_period: 10s
+volumes:
+  work:
