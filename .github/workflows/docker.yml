@@ -60,6 +60,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -96,3 +98,34 @@ jobs:
         env:
           IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
         run: echo "Image digest — ${IMAGE_DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Verify registry image (${{ matrix.arch }})
+    needs: publish
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    permissions:
+      packages: read
+    steps:
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Inspect and run published image by digest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}@${{ needs.publish.outputs.digest }}
+        run: |
+          docker buildx imagetools inspect "$IMAGE"
+          docker run --rm --pull=always --cpus=.5 --memory=128m \
+            --cap-drop=ALL --security-opt=no-new-privileges:true \
+            "$IMAGE" --cpu=40 --memory=8MiB \
+            --disk-dir=/work --disk-size=1MiB --duration=3s --log-format=json

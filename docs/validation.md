@@ -51,6 +51,21 @@ Compose 实际启动验证了 UID/GID 65532、只读根文件系统及可写 nam
 
 长测期间仅完善了工作文件清理失败的日志和错误合并，未调整负载算法或资源识别；包含该完善的最终镜像已通过上述短验收。
 
+## GitHub Actions 验证与首次发布
+
+代码已上传至 [zen-industries/zen-blackhole](https://github.com/zen-industries/zen-blackhole)。[首次工作流](https://github.com/zen-industries/zen-blackhole/actions/runs/47018518310)基于提交 `a1c31517b9ff2c6f627dd39673ae3a96d3c596b1`，amd64、arm64 原生运行器分别通过单元测试、race detector、vet 和 14 项容器验收。
+
+| 场景 | amd64 实测 / 目标 | arm64 实测 / 目标 |
+| --- | --- | --- |
+| 小数核固定值 | 39.999% / 40.000% | 39.910% / 40.000% |
+| 周期曲线窗口平均 | 28.158% / 28.169% | 28.198% / 28.176% |
+| 三类负载组合 | 29.980% / 30.000% | 30.054% / 30.000% |
+| 双核固定值 | 74.990% / 75.000% | 75.001% / 75.000% |
+
+发布任务成功推送 `ghcr.io/zen-industries/zen-blackhole:latest` 及 `sha-a1c31517b9ff2c6f627dd39673ae3a96d3c596b1`，首次镜像 digest 为 `sha256:ee060cdff44901c9c01bbd5e8166028ecbca4140e19fa2798a3cf0f36840ff24`。后续工作流另外包含发布后的双架构远端拉取与运行检查，当前状态以 Actions 页面为准。
+
+GHCR 首次发布后拒绝匿名拉取，本机 GitHub 令牌也没有 `read:packages` scope；未修改镜像包可见性或访问权限。仓库工作流使用自动提供的 `GITHUB_TOKEN` 完成发布和远端拉取验证。
+
 ## 验证边界
 
-Linux amd64 已通过可执行文件及 Docker 镜像构建，没有实际运行 amd64 容器。cgroup v1 已通过文件系统样例测试，当前 Docker 环境为 cgroup v2，没有在真实 v1 主机上执行负载。CPU 精度结果来自本次资源充足的测试环境，不代表 CPU 竞争或其他任务自身开销已超过目标时仍能达到相同精度。未向远端镜像仓库发布产物。
+Linux amd64 已在 GitHub 原生运行器中通过容器验收。cgroup v1 已通过文件系统样例测试，实际容器验收环境为 cgroup v2，没有在真实 v1 主机上执行负载。CPU 精度结果来自本次资源充足的测试环境，不代表 CPU 竞争或其他任务自身开销已超过目标时仍能达到相同精度。

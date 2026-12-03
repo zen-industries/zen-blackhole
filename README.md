@@ -4,6 +4,12 @@
 
 代码仓库：[zen-industries/zen-blackhole](https://github.com/zen-industries/zen-blackhole)。GitHub Actions 在 amd64、arm64 原生运行器上完成测试与容器验收后，将双架构镜像发布至 `ghcr.io/zen-industries/zen-blackhole`。
 
+GHCR 镜像包当前需要登录后拉取。使用对该包有读取权限、具备 `read:packages` scope 的 GitHub token，通过标准输入登录；若管理员之后将包设为公开，则可以匿名拉取：
+
+```sh
+printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+```
+
 ```sh
 docker run --rm --cpus=1 --memory=128m \
   ghcr.io/zen-industries/zen-blackhole:latest --cpu=30 --duration=1m
@@ -128,7 +134,7 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 
 ## GitHub 自动构建与发布
 
-[Docker 工作流](.github/workflows/docker.yml)在推送 `main`、推送 `v*` 标签、向 `main` 提交 PR 或手动触发时运行。amd64、arm64 两个原生运行器分别执行单元测试、race detector、vet、镜像构建和容器短验收；任何一项失败都会阻止发布，PR 仅测试。验收日志作为 Actions artifact 保留 7 天，10 分钟组合检查通过 `make soak` 单独执行。
+[Docker 工作流](.github/workflows/docker.yml)在推送 `main`、推送 `v*` 标签、向 `main` 提交 PR 或手动触发时运行。amd64、arm64 两个原生运行器分别执行单元测试、race detector、vet、镜像构建和容器短验收；任何一项失败都会阻止发布，PR 仅测试。发布后再从 GHCR 按 digest 拉取镜像，在两个原生架构上分别执行组合负载冒烟测试。验收日志作为 Actions artifact 保留 7 天，10 分钟组合检查通过 `make soak` 单独执行。
 
 发布使用 GitHub 自动提供的 `GITHUB_TOKEN`，无需配置个人访问令牌。镜像标签为：
 
